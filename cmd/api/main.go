@@ -9,35 +9,42 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ai-workers-army/console/internal/api/routes"
-	"github.com/ai-workers-army/console/internal/config"
-	"github.com/ai-workers-army/console/internal/services"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/routes"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/utils"
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	// Load .env file from any possible location
+	utils.LoadEnv()
+
 	// Load configuration
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("Failed to load configuration: %v", err)
 	}
 
+	// Log the MongoDB URI being used for debugging
+	log.Printf("Using MongoDB URI: %s", cfg.DatabaseURI)
+
 	// Set Gin mode
 	gin.SetMode(cfg.Environment)
 
-	// Initialize MongoDB connection
-	mongoDB, err := services.NewMongoDB(cfg)
+	// Initialize MongoDB service
+	repo, err := repositories.NewDatabase(cfg)
 	if err != nil {
 		log.Fatalf("Failed to connect to MongoDB: %v", err)
 	}
-	defer mongoDB.Close()
+	defer repo.Close()
 	log.Println("MongoDB connection established")
 
 	// Initialize router
 	router := gin.New()
 
 	// Setup routes
-	routes.SetupRoutes(router)
+	routes.SetupRoutes(router, repo)
 
 	// Create HTTP server
 	server := &http.Server{

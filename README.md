@@ -1,74 +1,139 @@
-# Console API Service
+# Console API
 
-A Golang Gin framework backend API service that will eventually return MongoDB requirements data to the frontend.
+一个基于Gin框架的Go语言API服务，使用MongoDB作为数据存储。
 
-## Project Structure
-
-```
-├── cmd/
-│   └── api/
-│       └── main.go       # Entry point for the API server
-├── internal/
-│   ├── api/
-│   │   ├── handlers/     # HTTP request handlers
-│   │   ├── middleware/   # Middleware components
-│   │   └── routes/       # Route definitions
-│   ├── models/           # Data models and database entities
-│   ├── config/           # Application configuration
-│   └── services/         # Business logic services
-├── pkg/                  # Library code for external applications
-├── configs/              # Configuration files
-└── test/                 # Test applications and test data
-```
-
-## Features
-
-- Gin framework with proper router configuration
-- Health check endpoint (`/health`)
-- MongoDB connection configuration
-- Middleware for logging and recovery
-- Configuration from environment variables
-- Graceful shutdown
-
-## Getting Started
-
-### Prerequisites
-
-- Go 1.16 or higher
-- MongoDB (for phase 2)
-
-### Environment Variables
+## 目录结构
 
 ```
-PORT=8080                         # Server port
-GIN_MODE=release                  # Gin mode (debug, release, test)
-SERVER_TIMEOUT=30                 # Server timeout in seconds
-MONGO_URI=mongodb://localhost:27017  # MongoDB connection URI
-MONGO_DATABASE=console            # MongoDB database name
-MONGO_TIMEOUT=10                  # MongoDB connection timeout in seconds
+.
+├── cmd/                  # 应用程序入口
+│   └── api/             # API服务入口
+│       └── main.go      # 主程序
+├── internal/            # 私有应用和库代码
+│   ├── api/             # API相关代码
+│   │   ├── handlers/    # HTTP请求处理器
+│   │   ├── middleware/  # 中间件组件
+│   │   └── routes/      # 路由定义
+│   ├── config/          # 应用配置
+│   ├── models/          # 数据模型
+│   ├── repositories/    # 数据访问接口和实现
+│   └── services/        # 业务逻辑服务
+├── pkg/                 # 可被外部应用使用的库代码
+├── configs/             # 配置文件
+├── test/                # 测试代码
+├── Dockerfile           # Docker构建文件
+├── docker-compose.yml   # Docker Compose配置
+└── Makefile             # 构建和运行命令
 ```
 
-### Running the Application
+## 技术栈
+
+- Go 1.24.3
+- Gin Web框架
+- MongoDB
+- Docker & Docker Compose
+
+## 开发环境设置
+
+### 前提条件
+
+- Go 1.24.3或更高版本
+- Docker和Docker Compose
+- Make (可选)
+
+### 本地运行
+
+1. 克隆仓库
 
 ```bash
-# Run the application
-go run cmd/api/main.go
-
-# Build the application
-go build -o console cmd/api/main.go
-
-# Run tests
-go test ./test/...
+git clone https://github.com/ai-workers-army/template/backdend-api-gin.git
+cd console
 ```
 
-## API Endpoints
+2. 安装依赖
 
-- `GET /health` - Health check endpoint
+```bash
+go mod download
+```
 
-## Development Approach
+3. 运行测试
 
-This project follows Test-Driven Development (TDD) principles:
+```bash
+go test ./...
+```
 
-1. Write failing tests first
-2. Implement minimal code to make tests pass
-3. Refactor while maintaining passing tests
+4. 构建和运行
+
+```bash
+go build -o console ./cmd/api
+./console
+```
+
+### 使用Docker
+
+1. 构建Docker镜像
+
+```bash
+docker-compose build
+```
+
+2. 启动服务
+
+```bash
+docker-compose up -d
+```
+
+3. 查看日志
+
+```bash
+docker-compose logs -f
+```
+
+4. 停止服务
+
+```bash
+docker-compose down
+```
+
+### 使用Makefile
+
+项目提供了Makefile来简化常见操作：
+
+```bash
+# 构建项目
+make build
+
+# 运行测试
+make test
+
+# 本地运行
+make run
+
+# 使用Docker构建
+make docker-build
+
+# 使用Docker运行
+make docker-run
+
+# 停止Docker容器
+make docker-stop
+
+# 在Docker中运行测试
+make docker-test
+```
+
+## API端点
+
+- `GET /health` - 健康检查
+- `GET /api/v1/health` - API v1健康检查
+
+## 环境变量
+
+| 变量名 | 描述 | 默认值 |
+|--------|------|--------|
+| PORT | 服务器端口 | 8080 |
+| GIN_MODE | Gin运行模式 | release |
+| SERVER_TIMEOUT | 服务器超时（秒） | 30 |
+| DATABASE_URI | MongoDB连接URI | mongodb://localhost:27017 |
+| DB | MongoDB数据库名 | console |
+| DATABASE_TIMEOUT | MongoDB连接超时（秒） | 10 |

@@ -17,9 +17,9 @@ type Config struct {
 	Timeout     time.Duration
 
 	// MongoDB configuration
-	MongoURI      string
-	MongoDatabase string
-	MongoTimeout  time.Duration
+	DatabaseURI     string
+	Database        string
+	DatabaseTimeout time.Duration
 }
 
 // Load loads configuration from environment variables
@@ -35,23 +35,23 @@ func Load() (*Config, error) {
 	}
 
 	// MongoDB configuration
-	mongoURI := getEnv("MONGO_URI", "mongodb://localhost:27017")
-	mongoDB := getEnv("MONGO_DATABASE", "console")
-	mongoTimeoutStr := getEnv("MONGO_TIMEOUT", "10")
+	databaseURI := getEnv("DATABASE_URI", "mongodb://localhost:27017")
+	database := getEnv("DB", "console")
+	databaseTimeoutStr := getEnv("DATABASE_TIMEOUT", "10")
 
 	// Parse MongoDB timeout
-	mongoTimeout, err := strconv.Atoi(mongoTimeoutStr)
+	databaseTimeout, err := strconv.Atoi(databaseTimeoutStr)
 	if err != nil {
 		return nil, errors.New("invalid MongoDB timeout value")
 	}
 
 	return &Config{
-		Port:          port,
-		Environment:   environment,
-		Timeout:       time.Duration(timeout) * time.Second,
-		MongoURI:      mongoURI,
-		MongoDatabase: mongoDB,
-		MongoTimeout:  time.Duration(mongoTimeout) * time.Second,
+		Port:            port,
+		Environment:     environment,
+		Timeout:         time.Duration(timeout) * time.Second,
+		DatabaseURI:     databaseURI,
+		Database:        database,
+		DatabaseTimeout: time.Duration(databaseTimeout) * time.Second,
 	}, nil
 }
 

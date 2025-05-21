@@ -1,13 +1,15 @@
 package routes
 
 import (
-	"github.com/ai-workers-army/console/internal/api/handlers"
-	"github.com/ai-workers-army/console/internal/api/middleware"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/handlers"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/middleware"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
+	services "github.com/ai-workers-army/template/backdend-api-gin/internal/services/example"
 	"github.com/gin-gonic/gin"
 )
 
 // SetupRoutes configures all the routes for the application
-func SetupRoutes(router *gin.Engine) {
+func SetupRoutes(router *gin.Engine, repo repositories.Repository) {
 	// Add middleware
 	router.Use(middleware.Logger())
 	router.Use(middleware.Recovery())
@@ -15,12 +17,18 @@ func SetupRoutes(router *gin.Engine) {
 	// Health check endpoint
 	router.GET("/health", handlers.HealthCheck)
 
+	// Create repositories
+	exampleRepo := repositories.NewExampleRepository(repo)
+
+	// Create services
+	exampleService := services.NewExampleService(exampleRepo)
+
 	// API v1 routes group
 	v1 := router.Group("/api/v1")
 	{
 		// Health check endpoint in v1
 		v1.GET("/health", handlers.HealthCheck)
-		
-		// Add more API endpoints here in future phases
+
+		ExampleRoutes(v1, exampleService)
 	}
 }

@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: console-api
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - GIN_MODE=debug
+      - DATABASE_URI=mongodb://mongodb:27017
+      - DB=console
+      - DATABASE_TIMEOUT=10
+    depends_on:
+      - mongodb
+    volumes:
+      - ./:/app
+    networks:
+      - console-network
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:8.0.9
+    container_name: console-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb-data:/data/db
+    networks:
+      - console-network
+    restart: unless-stopped
+
+networks:
+  console-network:
+    driver: bridge
+
+volumes:
+  mongodb-data:
