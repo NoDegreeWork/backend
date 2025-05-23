@@ -1,6 +1,6 @@
 # Makefile for Console API
 
-.PHONY: build test run clean docker-build docker-run docker-stop
+.PHONY: build dev test run clean docker-build docker-run docker-stop
 
 # Go related variables
 GO=go
@@ -10,7 +10,7 @@ GOBUILD=$(GO) build
 GOTEST=$(GO) test
 GOCLEAN=$(GO) clean
 GOGET=$(GO) get
-BINARY_NAME=console
+BINARY_NAME=app
 BINARY_UNIX=$(BINARY_NAME)_unix
 
 # Docker related variables
@@ -28,6 +28,10 @@ test:
 # Run the application
 run: build
 	./$(BINARY_NAME)
+
+# Run the application in development mode
+dev:
+	go run ./cmd/api	
 
 # Clean build files
 clean:

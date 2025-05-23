@@ -126,6 +126,8 @@ make docker-test
 
 - `GET /health` - 健康检查
 - `GET /api/v1/health` - API v1健康检查
+- `GET /api/v1/examples` - 获取examples列表
+- `POST /api/v1/examples` - 创建example数据
 
 ## 环境变量
 
