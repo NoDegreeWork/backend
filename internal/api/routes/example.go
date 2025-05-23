@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/handlers"
+	handlers "github.com/ai-workers-army/template/backdend-api-gin/internal/api/handlers/example"
 	services "github.com/ai-workers-army/template/backdend-api-gin/internal/services/example"
 	"github.com/gin-gonic/gin"
 )
