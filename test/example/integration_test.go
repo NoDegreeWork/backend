@@ -13,6 +13,7 @@ import (
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
+	exampleRepository "github.com/ai-workers-army/template/backdend-api-gin/internal/repositories/example"
 	services "github.com/ai-workers-army/template/backdend-api-gin/internal/services/example"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/utils"
 	"github.com/gin-gonic/gin"
@@ -58,7 +59,7 @@ func (s *ExampleIntegrationTestSuite) SetupSuite() {
 
 func (s *ExampleIntegrationTestSuite) setupRouter() {
 	// Create repository
-	exampleRepo := repositories.NewExampleRepository(s.db)
+	exampleRepo := exampleRepository.NewExampleRepository(s.db)
 
 	// Create service
 	exampleService := services.NewExampleService(exampleRepo)

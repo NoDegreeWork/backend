@@ -1,4 +1,4 @@
-package example
+package repositories
 
 import (
 	"context"
@@ -18,7 +18,7 @@ import (
 type ExampleRepositoryTestSuite struct {
 	suite.Suite
 	db         repositories.Repository
-	repo       repositories.ExampleRepository
+	repo       ExampleRepository
 	collection *mongo.Collection
 	ctx        context.Context
 }
@@ -36,7 +36,7 @@ func (s *ExampleRepositoryTestSuite) SetupSuite() {
 	assert.NoError(s.T(), err)
 
 	// Create repository
-	s.repo = repositories.NewExampleRepository(s.db)
+	s.repo = NewExampleRepository(s.db)
 
 	// Get collection for direct operations
 	s.collection = s.db.Collection("examples")

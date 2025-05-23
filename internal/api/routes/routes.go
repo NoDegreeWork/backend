@@ -4,6 +4,7 @@ import (
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/handlers"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/middleware"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
+	exampleRepository "github.com/ai-workers-army/template/backdend-api-gin/internal/repositories/example"
 	services "github.com/ai-workers-army/template/backdend-api-gin/internal/services/example"
 	"github.com/gin-gonic/gin"
 )
@@ -18,7 +19,7 @@ func SetupRoutes(router *gin.Engine, repo repositories.Repository) {
 	router.GET("/health", handlers.HealthCheck)
 
 	// Create repositories
-	exampleRepo := repositories.NewExampleRepository(repo)
+	exampleRepo := exampleRepository.NewExampleRepository(repo)
 
 	// Create services
 	exampleService := services.NewExampleService(exampleRepo)

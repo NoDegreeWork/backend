@@ -5,7 +5,7 @@ import (
 
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/dto"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
-	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
+	repositories "github.com/ai-workers-army/template/backdend-api-gin/internal/repositories/example"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 

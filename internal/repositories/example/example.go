@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -15,11 +16,11 @@ type ExampleRepository interface {
 
 // MongoExampleRepository implements the ExampleRepository interface
 type exampleRepository struct {
-	db Repository
+	db repositories.Repository
 }
 
 // NewExampleRepository creates a new example repository
-func NewExampleRepository(db Repository) ExampleRepository {
+func NewExampleRepository(db repositories.Repository) ExampleRepository {
 	return &exampleRepository{db: db}
 }
 
