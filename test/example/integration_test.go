@@ -10,12 +10,11 @@ import (
 	"testing"
 
 	handlers "github.com/ai-workers-army/template/backdend-api-gin/internal/api/handlers/example"
-	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
 	exampleRepository "github.com/ai-workers-army/template/backdend-api-gin/internal/repositories/example"
 	services "github.com/ai-workers-army/template/backdend-api-gin/internal/services/example"
-	"github.com/ai-workers-army/template/backdend-api-gin/internal/utils"
+	"github.com/ai-workers-army/template/backdend-api-gin/test/testutils"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
@@ -30,39 +29,26 @@ type ExampleIntegrationTestSuite struct {
 	collection *mongo.Collection
 	ctx        context.Context
 	router     *gin.Engine
+	repo       exampleRepository.ExampleRepository
 }
 
 func (s *ExampleIntegrationTestSuite) SetupSuite() {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)
 
-	// Load environment variables
-	utils.LoadEnv()
-
-	// Load configuration
-	cfg, err := config.Load()
-	assert.NoError(s.T(), err)
-
-	// Create database connection
-	s.db, err = repositories.NewDatabase(cfg)
-	assert.NoError(s.T(), err)
-
-	// Get collection for direct operations
-	s.collection = s.db.Collection("examples")
-
-	// Create context with timeout
-	s.ctx = context.Background()
-
+	env := testutils.SetupTestEnv(s.T(), "examples")
+	s.ctx = env.Ctx
+	s.db = env.DB
+	s.collection = env.Collection
+	s.repo = exampleRepository.NewExampleRepository(s.db)
 	// Setup router with real dependencies
 	s.setupRouter()
 }
 
 func (s *ExampleIntegrationTestSuite) setupRouter() {
-	// Create repository
-	exampleRepo := exampleRepository.NewExampleRepository(s.db)
 
 	// Create service
-	exampleService := services.NewExampleService(exampleRepo)
+	exampleService := services.NewExampleService(s.repo)
 
 	// Create handler
 	exampleHandler := handlers.NewExampleHandler(exampleService)

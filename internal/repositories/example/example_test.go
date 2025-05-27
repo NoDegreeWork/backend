@@ -4,10 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
-	"github.com/ai-workers-army/template/backdend-api-gin/internal/utils"
+	"github.com/ai-workers-army/template/backdend-api-gin/test/testutils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
 	"go.mongodb.org/mongo-driver/bson"
@@ -24,25 +23,13 @@ type ExampleRepositoryTestSuite struct {
 }
 
 func (s *ExampleRepositoryTestSuite) SetupSuite() {
-	// Load environment variables
-	utils.LoadEnv()
-
-	// Load configuration
-	cfg, err := config.Load()
-	assert.NoError(s.T(), err)
-
-	// Create database connection
-	s.db, err = repositories.NewDatabase(cfg)
-	assert.NoError(s.T(), err)
+	env := testutils.SetupTestEnv(s.T(), "examples")
+	s.ctx = env.Ctx
+	s.db = env.DB
+	s.collection = env.Collection
 
 	// Create repository
-	s.repo = NewExampleRepository(s.db)
-
-	// Get collection for direct operations
-	s.collection = s.db.Collection("examples")
-
-	// Create context with timeout
-	s.ctx = context.Background()
+	s.repo = NewExampleRepository(env.DB)
 }
 
 func (s *ExampleRepositoryTestSuite) TearDownSuite() {
