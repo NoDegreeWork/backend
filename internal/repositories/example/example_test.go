@@ -23,6 +23,7 @@ type ExampleRepositoryTestSuite struct {
 }
 
 func (s *ExampleRepositoryTestSuite) SetupSuite() {
+	// Connect to the real database
 	env := testutils.SetupTestEnv(s.T(), "examples")
 	s.ctx = env.Ctx
 	s.db = env.DB

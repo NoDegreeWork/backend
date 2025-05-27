@@ -36,6 +36,7 @@ func (s *ExampleIntegrationTestSuite) SetupSuite() {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)
 
+	// Connect to the real database
 	env := testutils.SetupTestEnv(s.T(), "examples")
 	s.ctx = env.Ctx
 	s.db = env.DB
