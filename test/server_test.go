@@ -39,6 +39,8 @@ func TestServerConfiguration(t *testing.T) {
 		// Container environment
 		assert.Equal(t, databaseURI, cfg.DatabaseURI)
 	}
-	assert.Equal(t, "test", cfg.Database)
+
+	databaseName := os.Getenv("DB")
+	assert.Equal(t, databaseName, cfg.Database)
 	assert.NotZero(t, cfg.Timeout)
 }
