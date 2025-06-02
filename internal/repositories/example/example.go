@@ -25,7 +25,7 @@ type exampleRepository struct {
 func NewExampleRepository(db repositories.Repository, cfg *config.Config) ExampleRepository {
 	return &exampleRepository{
 		db:             db,
-		collectionName: cfg.CollectionExamples,
+		collectionName: cfg.Collections.Examples,
 	}
 }
 

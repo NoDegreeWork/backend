@@ -42,7 +42,7 @@ func (s *ExampleIntegrationTestSuite) SetupSuite() {
 	assert.NoError(s.T(), err)
 
 	// Connect to the real database
-	env := testutils.SetupTestEnv(s.T(), cfg.CollectionExamples)
+	env := testutils.SetupTestEnv(s.T(), cfg.Collections.Examples)
 	s.ctx = env.Ctx
 	s.db = env.DB
 	s.collection = env.Collection
@@ -113,7 +113,7 @@ func (s *ExampleIntegrationTestSuite) TestCreateExample() {
 
 	// Verify example was created in database
 	var result models.Example
-	err = s.db.FindOne(s.ctx, cfg.CollectionExamples, bson.M{"_id": objectID}, &result)
+	err = s.db.FindOne(s.ctx, cfg.Collections.Examples, bson.M{"_id": objectID}, &result)
 
 	// Assert no error
 	assert.NoError(s.T(), err)
