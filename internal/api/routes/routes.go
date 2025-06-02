@@ -3,6 +3,7 @@ package routes
 import (
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/handlers"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/api/middleware"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
 	exampleRepository "github.com/ai-workers-army/template/backdend-api-gin/internal/repositories/example"
 	services "github.com/ai-workers-army/template/backdend-api-gin/internal/services/example"
@@ -18,8 +19,16 @@ func SetupRoutes(router *gin.Engine, repo repositories.Repository) {
 	// Health check endpoint
 	router.GET("/health", handlers.HealthCheck)
 
+	// Load configuration
+	cfg, err := config.Load()
+	if err != nil {
+		// Log error but continue with default values
+		// In a production environment, you might want to handle this differently
+		cfg = &config.Config{}
+	}
+
 	// Create repositories
-	exampleRepo := exampleRepository.NewExampleRepository(repo)
+	exampleRepo := exampleRepository.NewExampleRepository(repo, cfg)
 
 	// Create services
 	exampleService := services.NewExampleService(exampleRepo)

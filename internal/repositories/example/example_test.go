@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
 	"github.com/ai-workers-army/template/backdend-api-gin/test/testutils"
@@ -23,14 +24,18 @@ type ExampleRepositoryTestSuite struct {
 }
 
 func (s *ExampleRepositoryTestSuite) SetupSuite() {
+	// Load config to get collection name
+	cfg, err := config.Load()
+	assert.NoError(s.T(), err)
+
 	// Connect to the real database
-	env := testutils.SetupTestEnv(s.T(), "examples")
+	env := testutils.SetupTestEnv(s.T(), cfg.CollectionExamples)
 	s.ctx = env.Ctx
 	s.db = env.DB
 	s.collection = env.Collection
 
 	// Create repository
-	s.repo = NewExampleRepository(env.DB)
+	s.repo = NewExampleRepository(env.DB, cfg)
 }
 
 func (s *ExampleRepositoryTestSuite) TearDownSuite() {
@@ -60,9 +65,13 @@ func (s *ExampleRepositoryTestSuite) TestCreate() {
 	// Assert ID is not nil
 	assert.NotEqual(s.T(), primitive.NilObjectID, id)
 
+	// Load config to get collection name
+	cfg, err := config.Load()
+	assert.NoError(s.T(), err)
+
 	// Verify example was created in database
 	var result models.Example
-	err = s.db.FindOne(s.ctx, "examples", bson.M{"_id": id}, &result)
+	err = s.db.FindOne(s.ctx, cfg.CollectionExamples, bson.M{"_id": id}, &result)
 
 	// Assert no error
 	assert.NoError(s.T(), err)

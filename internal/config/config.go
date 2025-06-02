@@ -20,6 +20,9 @@ type Config struct {
 	DatabaseURI     string
 	Database        string
 	DatabaseTimeout time.Duration
+
+	// MongoDB Collection Names
+	CollectionExamples string
 }
 
 // Load loads configuration from environment variables
@@ -45,13 +48,17 @@ func Load() (*Config, error) {
 		return nil, errors.New("invalid MongoDB timeout value")
 	}
 
+	// MongoDB Collection Names
+	collectionExamples := getEnv("COLLECTION_EXAMPLES", "examples")
+
 	return &Config{
-		Port:            port,
-		Environment:     environment,
-		Timeout:         time.Duration(timeout) * time.Second,
-		DatabaseURI:     databaseURI,
-		Database:        database,
-		DatabaseTimeout: time.Duration(databaseTimeout) * time.Second,
+		Port:               port,
+		Environment:        environment,
+		Timeout:            time.Duration(timeout) * time.Second,
+		DatabaseURI:        databaseURI,
+		Database:           database,
+		DatabaseTimeout:    time.Duration(databaseTimeout) * time.Second,
+		CollectionExamples: collectionExamples,
 	}, nil
 }
 

@@ -3,6 +3,7 @@ package repositories
 import (
 	"context"
 
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -16,18 +17,22 @@ type ExampleRepository interface {
 
 // MongoExampleRepository implements the ExampleRepository interface
 type exampleRepository struct {
-	db repositories.Repository
+	db             repositories.Repository
+	collectionName string
 }
 
 // NewExampleRepository creates a new example repository
-func NewExampleRepository(db repositories.Repository) ExampleRepository {
-	return &exampleRepository{db: db}
+func NewExampleRepository(db repositories.Repository, cfg *config.Config) ExampleRepository {
+	return &exampleRepository{
+		db:             db,
+		collectionName: cfg.CollectionExamples,
+	}
 }
 
 // Create adds a new example to the database
 func (r *exampleRepository) Create(ctx context.Context, example *models.Example) (primitive.ObjectID, error) {
 	// Insert the example into the database
-	return r.db.InsertOne(ctx, "examples", example)
+	return r.db.InsertOne(ctx, r.collectionName, example)
 }
 
 // FindByTitle finds examples by title in the database
@@ -41,6 +46,6 @@ func (r *exampleRepository) FindByTitle(ctx context.Context, title string) ([]mo
 	var examples []models.Example
 
 	// Find examples matching the filter
-	err := r.db.Find(ctx, "examples", filter, &examples)
+	err := r.db.Find(ctx, r.collectionName, filter, &examples)
 	return examples, err
 }

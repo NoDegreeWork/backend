@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	handlers "github.com/ai-workers-army/template/backdend-api-gin/internal/api/handlers/example"
+	"github.com/ai-workers-army/template/backdend-api-gin/internal/config"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/models"
 	"github.com/ai-workers-army/template/backdend-api-gin/internal/repositories"
 	exampleRepository "github.com/ai-workers-army/template/backdend-api-gin/internal/repositories/example"
@@ -36,12 +37,16 @@ func (s *ExampleIntegrationTestSuite) SetupSuite() {
 	// Set Gin to test mode
 	gin.SetMode(gin.TestMode)
 
+	// Load config to get collection name
+	cfg, err := config.Load()
+	assert.NoError(s.T(), err)
+
 	// Connect to the real database
-	env := testutils.SetupTestEnv(s.T(), "examples")
+	env := testutils.SetupTestEnv(s.T(), cfg.CollectionExamples)
 	s.ctx = env.Ctx
 	s.db = env.DB
 	s.collection = env.Collection
-	s.repo = exampleRepository.NewExampleRepository(s.db)
+	s.repo = exampleRepository.NewExampleRepository(s.db, cfg)
 	// Setup router with real dependencies
 	s.setupRouter()
 }
@@ -102,9 +107,13 @@ func (s *ExampleIntegrationTestSuite) TestCreateExample() {
 	objectID, err := primitive.ObjectIDFromHex(id)
 	assert.NoError(s.T(), err)
 
+	// Load config to get collection name
+	cfg, err := config.Load()
+	assert.NoError(s.T(), err)
+
 	// Verify example was created in database
 	var result models.Example
-	err = s.db.FindOne(s.ctx, "examples", bson.M{"_id": objectID}, &result)
+	err = s.db.FindOne(s.ctx, cfg.CollectionExamples, bson.M{"_id": objectID}, &result)
 
 	// Assert no error
 	assert.NoError(s.T(), err)
